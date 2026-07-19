@@ -1,15 +1,72 @@
-# JobHunteR - Backend API
+# JobHunteR
 
-Job tracker application with an Express.js REST API backend.
+A full-stack job tracker application with AI-powered email parsing, built with Node.js, Express, MongoDB, and vanilla JavaScript frontend.
+
+## Tech Stack
+
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB (Mongoose)
+- **Auth:** Passport.js (Google OAuth, GitHub OAuth), express-session
+- **AI Parser:** Express microservice for parsing job-related emails
+- **Deployment:** Vercel
+
+## Project Structure
+
+```
+JobHunter/
+├── frontend/              # Static frontend files
+│   ├── Homepage/          # Landing, login, signup, forgot/reset password pages
+│   ├── dashboard/         # Dashboard, profile, applications pages
+│   ├── shared/            # Shared utilities (loading spinner)
+│   └── index.html         # Entry redirect to Homepage
+├── backend/               # Express API server
+│   ├── config/            # DB connection, Passport config
+│   ├── middleware/         # Auth middleware
+│   ├── models/            # Mongoose models (User, Application, Account, Session)
+│   ├── routes/            # API routes (auth, applications, profile, gmail, forwarding)
+│   ├── services/          # Gmail service
+│   ├── helpers/           # Email helper, utilities
+│   └── server.js          # Entry point
+├── AI-parser/             # AI email parser microservice
+│   ├── services/          # AI parser, email parser logic
+│   └── server.js          # Parser server entry
+└── vercel.json            # Vercel deployment config
+```
 
 ## Setup
 
+### Backend
+
 ```bash
+cd backend
 npm install
+```
+
+Create a `.env` file in `backend/`:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+SESSION_SECRET=your_session_secret
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+```
+
+```bash
 npm start
 ```
 
 Server runs at `http://localhost:3000`
+
+### AI Parser
+
+```bash
+cd AI-parser
+npm install
+npm start
+```
 
 ## API Endpoints
 
@@ -39,94 +96,25 @@ Server runs at `http://localhost:3000`
 | GET | `/api/profile` | Get user profile | 200 |
 | PUT | `/api/profile` | Update user profile | 200, 400 |
 
----
+### Gmail Integration
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/gmail` | Gmail API integration |
+| POST | `/api/forwarding` | Email forwarding |
+
+## Frontend Pages
+
+- **Homepage** - Landing page with login/signup forms
+- **Forgot Password** - Password reset request page
+- **Reset Password** - New password page
+- **Dashboard** - Main job tracker dashboard with job listings
+- **Applications** - Manage job applications
+- **Profile** - User profile management
 
 ## Authentication
 
 All `/api/applications` and `/api/profile` routes require an `X-Session-Id` header. Obtain a session ID via `/api/auth/login` or `/api/auth/signup`.
-
----
-
-## Request / Response Examples
-
-### POST /api/auth/login
-
-**Request:**
-```json
-{
-  "email": "dummyuser1@net.com",
-  "password": "Demo1234"
-}
-```
-
-**Success (200):**
-```json
-{
-  "sessionId": "abc123...",
-  "user": { "id": 1, "name": "dummy user", "email": "dummyuser1@net.com" }
-}
-```
-
-**Failure (401):**
-```json
-{ "error": "Invalid email or password" }
-```
-
-### POST /api/applications
-
-**Request:**
-```json
-{
-  "company": "Amazon",
-  "role": "SDE",
-  "location": "Bangalore",
-  "date": "2026-06-25",
-  "status": "Applied"
-}
-```
-
-**Success (201):**
-```json
-{
-  "id": 4,
-  "company": "Amazon",
-  "role": "SDE",
-  "location": "Bangalore",
-  "date": "2026-06-25",
-  "status": "Applied",
-  "userId": 1
-}
-```
-
-**Validation Error (400):**
-```json
-{ "error": "company is required" }
-```
-
-### PUT /api/applications/:id
-
-**Request:**
-```json
-{ "status": "Interview" }
-```
-
-**Success (200):** Returns the updated application object.
-
-**Not Found (404):**
-```json
-{ "error": "Application not found" }
-```
-
-### DELETE /api/applications/:id
-
-**Success (204):** Empty body.
-
-**Not Found (404):**
-```json
-{ "error": "Application not found" }
-```
-
----
 
 ## Validation Rules
 
